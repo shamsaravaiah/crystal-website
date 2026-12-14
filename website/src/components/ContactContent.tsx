@@ -55,6 +55,17 @@ export default function ContactContent() {
             </span>
             <span className="text-ink">{SITE.instagramHandle}</span>
           </a>
+          <a
+            href={SITE.kvkUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between border border-[var(--line)] bg-cream/50 px-5 py-4 transition hover:border-gold"
+          >
+            <span className="text-[0.68rem] uppercase tracking-[0.18em] text-stone">
+              {t.contact.kvk}
+            </span>
+            <span className="text-ink">{SITE.kvk}</span>
+          </a>
         </div>
 
         <a

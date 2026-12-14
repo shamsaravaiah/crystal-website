@@ -31,6 +31,9 @@ export default function Footer() {
             {t.footer.blurb}
           </p>
           <p className="mt-3 text-sm text-ink">{SITE.owner}</p>
+          <p className="mt-2 text-xs text-stone">
+            {t.footer.kvk} {SITE.kvk}
+          </p>
         </div>
 
         <div>
@@ -46,9 +49,6 @@ export default function Footer() {
             </Link>
             <Link href="/contact" className="hover:text-ink">
               {t.footer.contact}
-            </Link>
-            <Link href="/admin" className="hover:text-ink">
-              {t.footer.admin}
             </Link>
           </div>
         </div>
@@ -71,6 +71,14 @@ export default function Footer() {
               className="hover:text-ink"
             >
               {SITE.instagramHandle}
+            </a>
+            <a
+              href={SITE.kvkUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-ink"
+            >
+              {t.footer.kvk} {SITE.kvk}
             </a>
           </div>
           <p className="mt-6 text-xs text-stone">

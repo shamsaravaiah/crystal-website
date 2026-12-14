@@ -7,4 +7,6 @@ export const SITE = {
   emailHref: "mailto:unique.ffw@gmail.com",
   instagramHandle: "@unique.all.in.one",
   instagramUrl: "https://www.instagram.com/unique.all.in.one/",
+  kvk: "42106728",
+  kvkUrl: "https://www.kvk.nl/zoeken/?q=42106728",
 } as const;

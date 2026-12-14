@@ -4,7 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "unique_admin_session";
-const SESSION_HOURS = 8;
+const SESSION_HOURS = 2;
 
 /** Dummy hash so bcrypt still runs when username is wrong (timing hardening). */
 const DUMMY_HASH =
@@ -23,11 +23,21 @@ function getSecret() {
   return new TextEncoder().encode(secret);
 }
 
+function cookieOptions(maxAge: number) {
+  const secure = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: "strict" as const,
+    secure,
+    path: "/",
+    maxAge,
+  };
+}
+
 function safeEqualStrings(a: string, b: string) {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) {
-    // Still do a compare to reduce length-leak timing differences.
     timingSafeEqual(bufA, bufA);
     return false;
   }
@@ -45,24 +55,12 @@ export async function createSession() {
     .sign(getSecret());
 
   const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_HOURS * 60 * 60,
-  });
+  cookieStore.set(COOKIE_NAME, token, cookieOptions(SESSION_HOURS * 60 * 60));
 }
 
 export async function destroySession() {
   const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 0,
-  });
+  cookieStore.set(COOKIE_NAME, "", cookieOptions(0));
 }
 
 export async function isAuthenticated() {
@@ -71,7 +69,9 @@ export async function isAuthenticated() {
   if (!token) return false;
 
   try {
-    const { payload } = await jwtVerify(token, getSecret());
+    const { payload } = await jwtVerify(token, getSecret(), {
+      algorithms: ["HS256"],
+    });
     return payload.role === "admin";
   } catch {
     return false;
@@ -83,9 +83,13 @@ export async function isAuthenticated() {
  * Prefer ADMIN_PASSWORD_HASH (bcrypt). Falls back to ADMIN_PASSWORD only outside production.
  */
 export async function validateCredentials(username: string, password: string) {
-  const expectedUser = process.env.ADMIN_USERNAME || "admin";
+  const expectedUser = process.env.ADMIN_USERNAME;
   const passwordHash = process.env.ADMIN_PASSWORD_HASH;
   const plainPassword = process.env.ADMIN_PASSWORD;
+
+  if (!expectedUser || expectedUser.length < 3) {
+    return false;
+  }
 
   const userOk = safeEqualStrings(username.trim(), expectedUser);
 
@@ -96,13 +100,11 @@ export async function validateCredentials(username: string, password: string) {
   }
 
   if (process.env.NODE_ENV === "production") {
-    // Refuse plaintext password config in production.
     return false;
   }
 
-  if (!plainPassword) return false;
+  if (!plainPassword || plainPassword.length < 12) return false;
 
-  // Dev fallback: still hash-compare path when possible; otherwise timing-safe string compare.
   const passOk = safeEqualStrings(password, plainPassword);
   return userOk && passOk;
 }
@@ -110,3 +112,5 @@ export async function validateCredentials(username: string, password: string) {
 export async function requireAdmin() {
   return isAuthenticated();
 }
+
+export { COOKIE_NAME };

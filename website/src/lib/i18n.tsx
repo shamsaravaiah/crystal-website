@@ -57,6 +57,7 @@ const dictionaries = {
       phone: "Phone",
       email: "Email",
       instagram: "Instagram",
+      kvk: "Chamber of Commerce (KVK)",
     },
     product: {
       back: "← Back to collection",
@@ -71,7 +72,7 @@ const dictionaries = {
       collection: "Collection",
       about: "About",
       contact: "Contact",
-      admin: "Admin",
+      kvk: "KVK",
     },
     categories: {
       Crystals: "Crystals",
@@ -126,6 +127,7 @@ const dictionaries = {
       phone: "Telefoon",
       email: "E-mail",
       instagram: "Instagram",
+      kvk: "Kamer van Koophandel (KVK)",
     },
     product: {
       back: "← Terug naar collectie",
@@ -140,7 +142,7 @@ const dictionaries = {
       collection: "Collectie",
       about: "Over ons",
       contact: "Contact",
-      admin: "Admin",
+      kvk: "KVK",
     },
     categories: {
       Crystals: "Kristallen",

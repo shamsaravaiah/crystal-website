@@ -21,31 +21,41 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Product data uses a JSON file store (`data/products.seed.json`) — no native SQLite.
 
+Set these environment variables on Render:
+
+- `ADMIN_USERNAME`
+- `ADMIN_PASSWORD_HASH` (from `npm run hash-password`)
+- `JWT_SECRET` (long random string)
+- `NODE_ENV=production`
+- `NODE_VERSION=20`
+
 ## Admin
 
-- URL: [http://localhost:3000/admin](http://localhost:3000/admin)
-- Default username: `admin`
-- Default password: `unique2026` (stored as a bcrypt hash in `.env.local`)
+- URL: `/admin` (not linked in the public footer)
+- Credentials live only in `.env.local` / host env — never commit them
 
 ### Security notes
 
-- Password is verified with **bcrypt** (`ADMIN_PASSWORD_HASH`)
-- Login is **rate-limited** (5 attempts / 15 min, then lockout)
-- Sessions use **httpOnly + SameSite=strict** cookies (8h expiry)
-- Admin write APIs require **same-origin** requests
-- Change the password before deploying:
+- Password verified with **bcrypt** (`ADMIN_PASSWORD_HASH`)
+- Login rate-limited: **3 attempts / 15 min**, then **30 min** lockout
+- Sessions: httpOnly + SameSite=strict, **2 hour** expiry
+- Middleware guards `/admin` pages and mutating product/upload APIs
+- Same-origin checks on login and admin write APIs
+- Security headers: CSP, X-Frame-Options, nosniff, Referrer-Policy
+- `X-Powered-By` disabled
+
+Rotate credentials:
 
 ```bash
 npm run hash-password -- "your-strong-password"
-# paste the printed ADMIN_PASSWORD_HASH into .env.local
-# (\$ escapes are required so dotenv does not break the hash)
+openssl rand -hex 48
+# paste ADMIN_PASSWORD_HASH and JWT_SECRET into .env.local / Render
 ```
 
 ## Features
 
-- Branded crystal / jewelry storefront
+- Branded crystal / jewelry storefront (EN / NL)
 - Collection with category filters
 - Product pages with multi-image galleries
-- Admin login at `/admin`
-- Upload one or many product images
-- Create, edit, feature, and delete products
+- Contact + KVK details
+- Admin upload / manage products
