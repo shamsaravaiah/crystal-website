@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
         <form onSubmit={onSubmit} className="space-y-5" autoComplete="off">
           <div>
             <label className="label" htmlFor="username">
-              Username
+              Username / phone
             </label>
             <input
               id="username"

@@ -91,7 +91,10 @@ export async function validateCredentials(username: string, password: string) {
     return false;
   }
 
-  const userOk = safeEqualStrings(username.trim(), expectedUser);
+  // Allow phone usernames typed with or without spaces
+  const normalizedUser = username.trim().replace(/\s+/g, "");
+  const normalizedExpected = expectedUser.trim().replace(/\s+/g, "");
+  const userOk = safeEqualStrings(normalizedUser, normalizedExpected);
 
   if (passwordHash) {
     const hashToCheck = userOk ? passwordHash : DUMMY_HASH;
